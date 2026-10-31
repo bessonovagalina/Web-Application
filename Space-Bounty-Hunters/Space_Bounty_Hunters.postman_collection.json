@@ -1,0 +1,509 @@
+{
+  "info": {
+    "name": "Space Bounty Hunters API - Flask PostgreSQL",
+    "description": "Midterm practical assignment. Run requests in order; POST saves createdHuntId for PATCH and DELETE.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 List all criminals",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/criminals/",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "criminals"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"At least 5 criminals\", () => pm.expect(pm.response.json().length).to.be.at.least(5));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Combined filters and descending sort",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/criminals/?min_reward=5000&armed=true&sort=-reward",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "criminals"
+          ],
+          "query": [
+            {
+              "key": "min_reward",
+              "value": "5000"
+            },
+            {
+              "key": "armed",
+              "value": "true"
+            },
+            {
+              "key": "sort",
+              "value": "-reward"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+              "const list = pm.response.json();",
+              "pm.test(\"All criminals meet filters\", () => pm.expect(list.every(x => Number(x.reward) >= 5000 && x.armed === true)).to.be.true);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Filter all attributes",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/criminals/?max_reward=25000&has_crew=true&escape_master=true&sort=reward",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "criminals"
+          ],
+          "query": [
+            {
+              "key": "max_reward",
+              "value": "25000"
+            },
+            {
+              "key": "has_crew",
+              "value": "true"
+            },
+            {
+              "key": "escape_master",
+              "value": "true"
+            },
+            {
+              "key": "sort",
+              "value": "reward"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "04 Criminal details",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/criminals/3/",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "criminals",
+            "3"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 List all hunt logs",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/hunts/",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "hunts"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"At least 10 logs\", () => pm.expect(pm.response.json().length).to.be.at.least(10));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 Filter hunts by criminal",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/hunts/?criminal_id=3",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "hunts"
+          ],
+          "query": [
+            {
+              "key": "criminal_id",
+              "value": "3"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "07 Get hunt by ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/hunts/1/",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "hunts",
+            "1"
+          ]
+        }
+      }
+    },
+    {
+      "name": "08 Create hunt log",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/hunts/",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "hunts"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"criminal_id\": 3,\n  \"success\": false,\n  \"notes\": \"Target escaped through an asteroid field.\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Created\", () => pm.response.to.have.status(201));",
+              "const hunt = pm.response.json();",
+              "pm.collectionVariables.set(\"createdHuntId\", hunt.id);",
+              "pm.test(\"Server generated timestamp\", () => pm.expect(hunt.created_at).to.exist);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 Update created hunt",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/hunts/{{createdHuntId}}/",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "hunts",
+            "{{createdHuntId}}"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"success\": true,\n  \"notes\": \"Captured on second attempt.\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Updated\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Success changed\", () => pm.expect(pm.response.json().success).to.equal(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 Read updated hunt",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/hunts/{{createdHuntId}}/",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "hunts",
+            "{{createdHuntId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "11 Delete created hunt",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/hunts/{{createdHuntId}}/",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "hunts",
+            "{{createdHuntId}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Deleted\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 Invalid POST unknown criminal",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/hunts/",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "hunts"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"criminal_id\": 999999,\n  \"success\": false,\n  \"notes\": \"Invalid target\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Unknown criminal returns 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 Invalid POST missing success",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/hunts/",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "hunts"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"criminal_id\": 1,\n  \"notes\": \"Missing success\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Invalid body returns 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14 Invalid sort",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/criminals/?sort=nickname",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "criminals"
+          ],
+          "query": [
+            {
+              "key": "sort",
+              "value": "nickname"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Invalid sort returns 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "15 Missing criminal",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/criminals/999999/",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "criminals",
+            "999999"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Missing criminal returns 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5001"
+    },
+    {
+      "key": "createdHuntId",
+      "value": "11"
+    }
+  ]
+}
