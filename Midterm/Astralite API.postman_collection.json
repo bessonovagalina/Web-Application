@@ -1,0 +1,142 @@
+{
+  "info": {
+    "_postman_id": "0d7ee119-9077-4d53-b1e9-0cbfd62f7974",
+    "name": "Astralite API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "48355708",
+    "_collection_link": "https://go.postman.co/collection/48355708-0d7ee119-9077-4d53-b1e9-0cbfd62f7974?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "All moods",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://127.0.0.1:5001/moods",
+          "protocol": "http",
+          "host": [
+            "127",
+            "0",
+            "0",
+            "1"
+          ],
+          "port": "5001",
+          "path": [
+            "moods"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "create mood",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"mood\": \"Excited\",\r\n  \"zodiac\": \"Scorpio\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://127.0.0.1:5001/moods",
+          "protocol": "http",
+          "host": [
+            "127",
+            "0",
+            "0",
+            "1"
+          ],
+          "port": "5001",
+          "path": [
+            "moods"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "mood_by_id",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://127.0.0.1:5001/moods/1",
+          "protocol": "http",
+          "host": [
+            "127",
+            "0",
+            "0",
+            "1"
+          ],
+          "port": "5001",
+          "path": [
+            "moods",
+            "1"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "update mood",
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"mood\": \"Sad\",\r\n  \"zodiac\": \"Taurus\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://127.0.0.1:5001/moods/1",
+          "protocol": "http",
+          "host": [
+            "127",
+            "0",
+            "0",
+            "1"
+          ],
+          "port": "5001",
+          "path": [
+            "moods",
+            "1"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "delete_by_id",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "http://127.0.0.1:5001/moods/1",
+          "protocol": "http",
+          "host": [
+            "127",
+            "0",
+            "0",
+            "1"
+          ],
+          "port": "5001",
+          "path": [
+            "moods",
+            "1"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}
