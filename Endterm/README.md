@@ -91,3 +91,15 @@ Frontend build: inside frontend, `npm ci && npm run build`.
 Development note: local browser/HTTP traffic is for the academic demonstration. For
 public deployment, configure HTTPS, secure token handling, production host settings,
 backups, monitoring, and an appropriate secret store.
+
+## Verification
+
+- Django system check, migrations and OpenAPI validation passed.
+- 5 automated backend test cases passed (SQLite development database).
+- Newman: all 25 collection requests and 28 assertions passed through the local Vite API proxy.
+- React production build passed.
+- Chromium smoke test passed: guest catalog, URL filter reload, signup, login/logout,
+  protected routes, mood create/edit, journal create/delete/reload, profile update and
+  responsive layout at 390 px.
+- Docker/PostgreSQL runtime: configuration is included, but an actual container run
+  still needs to be checked on a machine with Docker Desktop.

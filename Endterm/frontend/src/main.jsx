@@ -27,12 +27,12 @@ function AuthProvider({children}) {
   const [user,setUser] = useState(null), [ready,setReady] = useState(!getToken());
   useEffect(() => {if(getToken()) api.profile().then(setUser).catch(e => {if(e.status === 401) setToken(null);}).finally(() => setReady(true));}, []);
   const authenticate = async (mode,body) => {const result = await api[mode](body);setToken(result.token);setUser(result.profile);};
-  const logout = async () => {try {await api.logout();}catch(e){if(e.status !== 401) throw e;}setToken(null);setUser(null);};
+  const logout = async () => {try {await api.logout();}catch(e){if(e.status !== 401) throw e;}setToken(null);};
   return <AuthContext.Provider value={{user,ready,authenticate,logout,setUser}}>{children}</AuthContext.Provider>;
 }
 function Shell() {
-  const {user,ready,logout} = useAuth(), navigate=useNavigate(), [error,setError]=useState('');
-  async function exit(){try{await logout();navigate('/');}catch(e){setError(e.message);}}
+  const {user,ready,logout} = useAuth(), [error,setError]=useState('');
+  async function exit(){try{await logout();window.location.replace('/');}catch(e){setError(e.message);}}
   return <><header className="header"><div className="wrap nav"><Link className="brand" to="/"><span className="brand-orbit">✧</span> AstraLite</Link><nav>
     <NavLink to="/signs">Zodiac</NavLink>{user && <><NavLink to="/moods">Mood tracker</NavLink><NavLink to="/journal">Journal</NavLink><NavLink to="/profile">Profile</NavLink></>}
   </nav><div className="auth-nav">{ready && (user ? <button className="secondary small" onClick={exit}>Log out</button> : <><Link to="/login">Log in</Link><Link className="button small" to="/signup">Sign up</Link></>)}</div></div></header><main className="wrap"><Alert error={error}/><Routes>
@@ -58,8 +58,9 @@ function Home(){
 function AuthForm({mode}){
   const {authenticate,user}=useAuth(),navigate=useNavigate(),[params]=useSearchParams();
   const [form,setForm]=useState({username:'',password:''}),[error,setError]=useState(''),[busy,setBusy]=useState(false);
-  if(user) return <Navigate to="/" replace/>;
-  async function submit(e){e.preventDefault();setBusy(true);setError('');try{await authenticate(mode,form);const next=params.get('next');navigate(next?.startsWith('/')&&!next.startsWith('//')?next:'/',{replace:true});}catch(e){setError(e.message);}finally{setBusy(false);}}
+  const next=params.get('next'), destination=next?.startsWith('/')&&!next.startsWith('//')?next:'/';
+  if(user) return <Navigate to={destination} replace/>;
+  async function submit(e){e.preventDefault();setBusy(true);setError('');try{await authenticate(mode,form);navigate(destination,{replace:true});}catch(e){setError(e.message);}finally{setBusy(false);}}
   return <section className="panel form-panel"><div className="eyebrow">ASTRALITE</div><h1>{mode==='signup'?'Create your account':'Welcome back'}</h1><p className="muted">{mode==='signup'?'Your reflections are yours alone.':'Return to your personal space.'}</p><form onSubmit={submit}><Alert error={error}/><label>Username<input autoComplete="username" required value={form.username} onChange={e=>setForm({...form,username:e.target.value})}/></label><label>Password<input type="password" autoComplete={mode==='signup'?'new-password':'current-password'} required minLength={mode==='signup'?8:undefined} value={form.password} onChange={e=>setForm({...form,password:e.target.value})}/></label><button disabled={busy}>{busy?'Please wait…':mode==='signup'?'Sign up':'Log in'}</button></form><p>{mode==='signup'?<>Already registered? <Link to="/login">Log in</Link></>:<>New here? <Link to={'/signup'+(params.get('next')?'?next='+encodeURIComponent(params.get('next')):'')}>Create an account</Link></>}</p></section>;
 }
 function useFilters(){
@@ -77,7 +78,7 @@ function Filters({params,change,kind}){
 }
 function Pagination({data,params,change}){
   const page=Number(params.get('page')||1), size=Number(params.get('page_size')||8);
-  return <div className="pagination"><span className="muted">{data.count} results · Page {page} of {Math.max(1,Math.ceil(data.count/size))}</span><div className="actions"><button className="secondary small" disabled={!data.previous} onClick={()=>change('page',page-1)}>Previous</button><button className="secondary small" disabled={!data.next} onClick={()=>change('page',page+1)}>Next</button></div></div>;
+  return <div className="pagination"><span className="muted">{data.count} {data.count===1?'result':'results'} · Page {page} of {Math.max(1,Math.ceil(data.count/size))}</span><div className="actions"><button className="secondary small" disabled={!data.previous} onClick={()=>change('page',page-1)}>Previous</button><button className="secondary small" disabled={!data.next} onClick={()=>change('page',page+1)}>Next</button></div></div>;
 }
 function Signs(){
   const [params,change]=useFilters(),state=useLoad(()=>api.signs.list(params.toString()),[params.toString()]);
