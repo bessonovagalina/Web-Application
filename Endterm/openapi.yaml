@@ -1,0 +1,1095 @@
+openapi: 3.0.3
+info:
+  title: AstraLite API
+  version: 1.0.0
+  description: Zodiac exploration, private mood tracking and reflective journaling.
+paths:
+  /api/auth/login/:
+    post:
+      operationId: auth_login_create
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Login'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Login'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Login'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+          description: ''
+  /api/auth/logout/:
+    post:
+      operationId: auth_logout_create
+      tags:
+      - auth
+      security:
+      - tokenAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/auth/signup/:
+    post:
+      operationId: auth_signup_create
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Signup'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Signup'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Signup'
+        required: true
+      security:
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+          description: ''
+  /api/journal/:
+    get:
+      operationId: journal_list
+      parameters:
+      - in: query
+        name: date
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: mood_entry
+        schema:
+          type: integer
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - journal
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedJournalList'
+          description: ''
+    post:
+      operationId: journal_create
+      tags:
+      - journal
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Journal'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Journal'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Journal'
+        required: true
+      security:
+      - tokenAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Journal'
+          description: ''
+  /api/journal/{id}/:
+    get:
+      operationId: journal_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this journal entry.
+        required: true
+      tags:
+      - journal
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Journal'
+          description: ''
+    put:
+      operationId: journal_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this journal entry.
+        required: true
+      tags:
+      - journal
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Journal'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Journal'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Journal'
+        required: true
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Journal'
+          description: ''
+    patch:
+      operationId: journal_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this journal entry.
+        required: true
+      tags:
+      - journal
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedJournal'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedJournal'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedJournal'
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Journal'
+          description: ''
+    delete:
+      operationId: journal_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this journal entry.
+        required: true
+      tags:
+      - journal
+      security:
+      - tokenAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/moods/:
+    get:
+      operationId: moods_list
+      parameters:
+      - in: query
+        name: date
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: intensity
+        schema:
+          type: integer
+      - in: query
+        name: mood
+        schema:
+          type: string
+          enum:
+          - anxious
+          - calm
+          - energetic
+          - happy
+          - sad
+          - tired
+        description: |-
+          * `happy` - Happy
+          * `calm` - Calm
+          * `energetic` - Energetic
+          * `anxious` - Anxious
+          * `sad` - Sad
+          * `tired` - Tired
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: zodiac
+        schema:
+          type: integer
+      tags:
+      - moods
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedMoodList'
+          description: ''
+    post:
+      operationId: moods_create
+      tags:
+      - moods
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Mood'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Mood'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Mood'
+        required: true
+      security:
+      - tokenAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Mood'
+          description: ''
+  /api/moods/{id}/:
+    get:
+      operationId: moods_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this mood entry.
+        required: true
+      tags:
+      - moods
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Mood'
+          description: ''
+    put:
+      operationId: moods_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this mood entry.
+        required: true
+      tags:
+      - moods
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Mood'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Mood'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Mood'
+        required: true
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Mood'
+          description: ''
+    patch:
+      operationId: moods_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this mood entry.
+        required: true
+      tags:
+      - moods
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedMood'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedMood'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedMood'
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Mood'
+          description: ''
+    delete:
+      operationId: moods_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this mood entry.
+        required: true
+      tags:
+      - moods
+      security:
+      - tokenAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/moods/summary/:
+    get:
+      operationId: moods_summary_retrieve
+      tags:
+      - moods
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MoodSummary'
+          description: ''
+  /api/profile/:
+    get:
+      operationId: profile_retrieve
+      tags:
+      - profile
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+          description: ''
+    put:
+      operationId: profile_update
+      tags:
+      - profile
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Profile'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Profile'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Profile'
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+          description: ''
+    patch:
+      operationId: profile_partial_update
+      tags:
+      - profile
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedProfile'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedProfile'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedProfile'
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+          description: ''
+  /api/schema/:
+    get:
+      operationId: schema_retrieve
+      description: |-
+        OpenApi3 schema for this API. Format can be selected via content negotiation.
+
+        - YAML: application/vnd.oai.openapi
+        - JSON: application/vnd.oai.openapi+json
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - yaml
+      - in: query
+        name: lang
+        schema:
+          type: string
+          enum:
+          - af
+          - ar
+          - ar-dz
+          - ast
+          - az
+          - be
+          - bg
+          - bn
+          - br
+          - bs
+          - ca
+          - ckb
+          - cs
+          - cy
+          - da
+          - de
+          - dsb
+          - el
+          - en
+          - en-au
+          - en-gb
+          - eo
+          - es
+          - es-ar
+          - es-co
+          - es-mx
+          - es-ni
+          - es-ve
+          - et
+          - eu
+          - fa
+          - fi
+          - fr
+          - fy
+          - ga
+          - gd
+          - gl
+          - he
+          - hi
+          - hr
+          - hsb
+          - hu
+          - hy
+          - ia
+          - id
+          - ig
+          - io
+          - is
+          - it
+          - ja
+          - ka
+          - kab
+          - kk
+          - km
+          - kn
+          - ko
+          - ky
+          - lb
+          - lt
+          - lv
+          - mk
+          - ml
+          - mn
+          - mr
+          - ms
+          - my
+          - nb
+          - ne
+          - nl
+          - nn
+          - os
+          - pa
+          - pl
+          - pt
+          - pt-br
+          - ro
+          - ru
+          - sk
+          - sl
+          - sq
+          - sr
+          - sr-latn
+          - sv
+          - sw
+          - ta
+          - te
+          - tg
+          - th
+          - tk
+          - tr
+          - tt
+          - udm
+          - ug
+          - uk
+          - ur
+          - uz
+          - vi
+          - zh-hans
+          - zh-hant
+      tags:
+      - schema
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/vnd.oai.openapi:
+              schema:
+                type: object
+                additionalProperties: {}
+            application/yaml:
+              schema:
+                type: object
+                additionalProperties: {}
+            application/vnd.oai.openapi+json:
+              schema:
+                type: object
+                additionalProperties: {}
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/signs/:
+    get:
+      operationId: signs_list
+      parameters:
+      - in: query
+        name: element
+        schema:
+          type: string
+          enum:
+          - Air
+          - Earth
+          - Fire
+          - Water
+        description: |-
+          * `Fire` - Fire
+          * `Earth` - Earth
+          * `Air` - Air
+          * `Water` - Water
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - signs
+      security:
+      - tokenAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedZodiacList'
+          description: ''
+  /api/signs/{id}/:
+    get:
+      operationId: signs_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this zodiac sign.
+        required: true
+      tags:
+      - signs
+      security:
+      - tokenAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Zodiac'
+          description: ''
+components:
+  schemas:
+    AuthResponse:
+      type: object
+      properties:
+        token:
+          type: string
+        profile:
+          $ref: '#/components/schemas/Profile'
+      required:
+      - profile
+      - token
+    ElementEnum:
+      enum:
+      - Fire
+      - Earth
+      - Air
+      - Water
+      type: string
+      description: |-
+        * `Fire` - Fire
+        * `Earth` - Earth
+        * `Air` - Air
+        * `Water` - Water
+    Journal:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          maxLength: 120
+        body:
+          type: string
+          maxLength: 10000
+        date:
+          type: string
+          format: date
+        mood_entry:
+          type: integer
+          nullable: true
+        mood_label:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - body
+      - created_at
+      - date
+      - id
+      - mood_label
+      - title
+      - updated_at
+    Login:
+      type: object
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+          writeOnly: true
+      required:
+      - password
+      - username
+    Mood:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        mood:
+          $ref: '#/components/schemas/MoodEnum'
+        intensity:
+          type: integer
+          maximum: 5
+          minimum: 1
+        zodiac:
+          type: integer
+        zodiac_name:
+          type: string
+          readOnly: true
+        date:
+          type: string
+          format: date
+        note:
+          type: string
+          maxLength: 500
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - date
+      - id
+      - intensity
+      - mood
+      - zodiac
+      - zodiac_name
+    MoodEnum:
+      enum:
+      - happy
+      - calm
+      - energetic
+      - anxious
+      - sad
+      - tired
+      type: string
+      description: |-
+        * `happy` - Happy
+        * `calm` - Calm
+        * `energetic` - Energetic
+        * `anxious` - Anxious
+        * `sad` - Sad
+        * `tired` - Tired
+    MoodSummary:
+      type: object
+      properties:
+        total:
+          type: integer
+        average_intensity:
+          type: number
+          format: double
+          nullable: true
+        by_mood:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+      required:
+      - average_intensity
+      - by_mood
+      - total
+    PaginatedJournalList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Journal'
+    PaginatedMoodList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Mood'
+    PaginatedZodiacList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Zodiac'
+    PatchedJournal:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          maxLength: 120
+        body:
+          type: string
+          maxLength: 10000
+        date:
+          type: string
+          format: date
+        mood_entry:
+          type: integer
+          nullable: true
+        mood_label:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+    PatchedMood:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        mood:
+          $ref: '#/components/schemas/MoodEnum'
+        intensity:
+          type: integer
+          maximum: 5
+          minimum: 1
+        zodiac:
+          type: integer
+        zodiac_name:
+          type: string
+          readOnly: true
+        date:
+          type: string
+          format: date
+        note:
+          type: string
+          maxLength: 500
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+    PatchedProfile:
+      type: object
+      properties:
+        username:
+          type: string
+          readOnly: true
+        display_name:
+          type: string
+          maxLength: 80
+        zodiac:
+          type: integer
+          nullable: true
+        zodiac_name:
+          type: string
+          readOnly: true
+        bio:
+          type: string
+          maxLength: 300
+    Profile:
+      type: object
+      properties:
+        username:
+          type: string
+          readOnly: true
+        display_name:
+          type: string
+          maxLength: 80
+        zodiac:
+          type: integer
+          nullable: true
+        zodiac_name:
+          type: string
+          readOnly: true
+        bio:
+          type: string
+          maxLength: 300
+      required:
+      - username
+      - zodiac_name
+    Signup:
+      type: object
+      properties:
+        username:
+          type: string
+          description: Required. 150 characters or fewer. Letters, digits and @/./+/-/_
+            only.
+          pattern: ^[\w.@+-]+$
+          maxLength: 150
+        password:
+          type: string
+          writeOnly: true
+      required:
+      - password
+      - username
+    Zodiac:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 30
+        slug:
+          type: string
+          maxLength: 50
+          pattern: ^[-a-zA-Z0-9_]+$
+        symbol:
+          type: string
+          maxLength: 8
+        element:
+          $ref: '#/components/schemas/ElementEnum'
+        dates:
+          type: string
+          maxLength: 50
+        description:
+          type: string
+        position:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+      required:
+      - dates
+      - description
+      - element
+      - id
+      - name
+      - position
+      - slug
+      - symbol
+  securitySchemes:
+    tokenAuth:
+      type: apiKey
+      in: header
+      name: Authorization
+      description: Token-based authentication with required prefix "Token"
