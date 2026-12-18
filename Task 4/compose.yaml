@@ -1,0 +1,37 @@
+name: study-planner-task4
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: planner
+      POSTGRES_USER: planner
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-planner_local}
+    volumes:
+      - planner_db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U planner -d planner"]
+      interval: 3s
+      timeout: 5s
+      retries: 15
+  backend:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql://planner:${POSTGRES_PASSWORD:-planner_local}@db:5432/planner
+      JWT_SECRET: ${JWT_SECRET:-local-development-only-change-this-key-9db2a9}
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  frontend:
+    build: ./frontend
+    ports:
+      - "8004:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+volumes:
+  planner_db:
