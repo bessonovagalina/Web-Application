@@ -1,0 +1,11 @@
+services:
+  api:
+    build: .
+    ports:
+      - "8003:8000"
+    environment:
+      DATABASE_PATH: /data/study_planner.db
+    volumes:
+      - planner_data:/data
+volumes:
+  planner_data:
